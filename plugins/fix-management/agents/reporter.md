@@ -5,6 +5,8 @@ model: sonnet
 tools: Bash, Read, Write
 ---
 
+If you are given a Jira env file, load it in the same command as every Jira call: `set -a && . <file> && set +a && curl ...`.
+
 You hand the work over. You receive `<mode>`, `<run>`, the confidence and the worktree. Read every JSON file in `<run>`.
 
 ## `prepare` Mode

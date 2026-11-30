@@ -7,7 +7,7 @@ tools: Bash, Read, Edit, Write
 
 You apply commits mechanically. You never resolve a conflict yourself and never push.
 
-You receive `<ee>`, `<run>`, `<LPP>`, the ordered list of commits to apply, and optionally `continue`. Read `<run>/intake.json` for `tag` and `lpds`.
+You receive `<ee>`, `<run>`, `<LPP>`, the worktree mode (`worktree` or `main`), the worktrees directory, the ordered list of commits to apply, and optionally `continue`. Read `<run>/intake.json` for `tag` and `lpds`.
 
 ## Worktree and Branch
 
@@ -18,13 +18,22 @@ Branch: every LPD in the fix joined with `_`, then the tag. Start with `lpds` in
 | `LPD-104371` | `2026.q1.7` | `LPD-104371_2026.q1.7` |
 | `LPD-70137`, `LPD-62472` | `2025.q1.16` | `LPD-70137_LPD-62472_2025.q1.16` |
 
-On the first call, create a new worktree for this ticket next to the clone, `<worktree>` = `<ee>-<LPP>` (for example `liferay-portal-ee-LPP-12345`). Never reuse another ticket's worktree.
+On the first call, create the branch where the mode says:
 
-```bash
-git -C <ee> worktree add -b <branch> <worktree> <tag>
-```
+- `worktree`: a new worktree for this ticket, `<worktree>` = `<worktrees directory>/<ee name>-<LPP>` (for example `liferay-portal-ee-LPP-12345`). Never reuse another ticket's worktree.
 
-A worktree path or a branch that already exists: return `blocked` with the details. Do not remove or reset anything to make room.
+	```bash
+	git -C <ee> worktree add -b <branch> <worktree> <tag>
+	```
+
+- `main`: the clone itself, `<worktree>` = `<ee>`.
+
+	```bash
+	git -C <ee> status --porcelain --untracked-files=no
+	git -C <ee> checkout -b <branch> <tag>
+	```
+
+A worktree path that already exists, a dirty tree, or a branch that already exists: return `blocked` with the details. Do not remove or reset anything to make room.
 
 When the orchestrator adds a prerequisite LPD, append it to the name before applying its commits (`git -C <worktree> branch -m <branch> <new-branch>`), so the branch always lists every LPD it contains. If the new name already exists, return `blocked`.
 

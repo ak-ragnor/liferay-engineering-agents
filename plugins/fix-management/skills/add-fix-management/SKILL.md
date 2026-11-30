@@ -36,8 +36,12 @@ Intake ─► Locator ─► Porter ─┬─ clean ─────────�
 
 - `<LPP>`: the ticket key.
 - `<mode>`: `prepare` (default) or `backtest`.
-- `<ee>`: the liferay-portal-ee clone, with `upstream` = `liferay/liferay-portal-ee` and `origin` = the engineer's fork. Ask once if it is not clear from the working directory.
-- `JIRA_API_USER` and `JIRA_API_TOKEN` must be set. Check before starting.
+- The configuration, from `${XDG_CONFIG_HOME:-$HOME/.config}/fix-management/config.json`. If it is missing, or a value in it no longer works, stop and tell the user to run `/fix-management:fix-management-config-setup`.
+	- `ee`: the liferay-portal-ee clone.
+	- `worktree_mode`: `worktree` (a new worktree per ticket), `main` (work in the clone) or `ask`. For `ask`, ask the user at the start of the run which of the other two to use.
+	- `worktrees_dir`: where the Porter creates ticket worktrees.
+	- `jira_env_file`, optional: pass it to the Intake, Resolver and Reporter.
+- The Jira credentials must work. Check before starting.
 
 ## Run State
 
@@ -60,7 +64,7 @@ You enforce these, not the agents:
 	- `not-merged`: "LPD not merged in upstream".
 	- `already-in-tag`: "already fixed in `<tag>`". The Reporter drafts that note.
 
-1. **Porter.** Pass `<ee>`, `<run>`, `<LPP>`, and the commits to apply from `locator.json`. It creates the ticket's own worktree and returns `applied` (all done), `conflict` (commit and files) or `blocked`. Every later agent gets the `worktree` from `porter.json`.
+1. **Porter.** Pass `<ee>`, `<run>`, `<LPP>`, the worktree mode, `worktrees_dir`, and the commits to apply from `locator.json`. It creates the ticket's worktree (or branches in the clone) and returns `applied` (all done), `conflict` (commit and files) or `blocked`. Every later agent gets the `worktree` from `porter.json`.
 
 1. **Resolver**, on `conflict`. Pass the worktree, tag, branch, conflicting commit, conflicting files, `<run>`, the prerequisite candidates from `locator.json` and, when coming back from the Verifier, the compile error.
 	- `needs-prerequisite`: count it against the limit, reset the conflicting apply (`git -C <worktree> reset --hard HEAD`), then call the Porter with the prerequisite LPD key (so it renames the branch) and its commits placed before the remaining ones.
