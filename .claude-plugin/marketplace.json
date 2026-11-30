@@ -1,0 +1,14 @@
+{
+	"description": "Claude Code agents for Liferay engineering workflows.",
+	"name": "liferay-engineering-agents",
+	"owner": {
+		"name": "Liferay Stability Team"
+	},
+	"plugins": [
+		{
+			"description": "Prepare a ready-to-review hotfix branch for an LPP Customer Fix Management ticket.",
+			"name": "fix-management",
+			"source": "./plugins/fix-management"
+		}
+	]
+}
